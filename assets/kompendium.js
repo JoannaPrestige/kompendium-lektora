@@ -1,7 +1,9 @@
 /* Kompendium Lektora: wyszukiwarka, bieżący rozdział w spisie, przyciski na telefonie, klikalne telefony. */
 (function () {
   "use strict";
-  var PAGES = [["vademecum.html", "Vademecum"], ["manual.html", "Manual"], ["skill-sety.html", "Skill Sety"]];
+  var EN = document.documentElement.lang === "en";
+  function T(pl, en) { return EN ? en : pl; }
+  var PAGES = [["vademecum.html", "Vademecum"], ["manual.html", "Manual"], ["skill-sety.html", T("Skill Sety", "Skill Sets")]];
 
   function norm(s) {
     return s.toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -74,7 +76,7 @@
     var box = document.createElement("div");
     box.className = "ksearch";
     box.setAttribute("role", "search");
-    box.innerHTML = '<input type="search" aria-label="Szukaj w Kompendium" placeholder="' + placeholder + '"><div class="res" aria-live="polite"></div>';
+    box.innerHTML = '<input type="search" aria-label="' + T("Szukaj w Kompendium", "Search the Compendium") + '" placeholder="' + placeholder + '"><div class="res" aria-live="polite"></div>';
     host.parentNode.insertBefore(box, host);
     var input = box.querySelector("input"), res = box.querySelector(".res"), t;
     input.addEventListener("input", function () {
@@ -94,7 +96,7 @@
             var where = s.page ? s.page + (s.chap && s.chap !== s.title ? ", " + s.chap : "") : (s.chap !== s.title ? s.chap : "");
             return '<a href="' + s.href + '"><b>' + esc(s.title) + "</b>" + (where ? "<small>" + esc(where) + "</small>" : "") +
               (s.nt.indexOf(q) >= 0 ? snippet(s.text.trim(), q) : "") + "</a>";
-          }).join("") : '<div class="none">Nic nie znalazłam. Spróbuj innego słowa.</div>';
+          }).join("") : '<div class="none">' + T("Nic nie znalazłam. Spróbuj innego słowa.", "Nothing found. Try another word.") + '</div>';
         });
       }, 150);
     });
@@ -147,7 +149,7 @@
       searchBox(toc.querySelector(".label") || toc.firstChild, function (cb) {
         local = local || sections(main, "", "");
         cb(local);
-      }, "Szukaj w tym dokumencie");
+      }, T("Szukaj w tym dokumencie", "Search this document"));
     }
     var hostAll = document.querySelector("[data-ksearch]");
     if (hostAll && window.fetch && location.protocol !== "file:") {
@@ -167,7 +169,7 @@
           all = [].concat.apply([], lists);
           waiting.forEach(function (f) { f(all); });
         });
-      }, "Szukaj w Vademecum, Manualu i Skill Setach, np. premia, zastępstwo");
+      }, T("Szukaj w Vademecum, Manualu i Skill Setach, np. premia, zastępstwo", "Search the Vademecum, Manual and Skill Sets, e.g. bonus, cover"));
       hostAll.parentNode.removeChild(hostAll);
       box.style.maxWidth = "560px";
     } else if (hostAll) {
@@ -198,20 +200,20 @@
     // przyciski na dole ekranu: Rozdziały (telefon) i do góry
     var fab = document.createElement("div");
     fab.className = "fab";
-    fab.innerHTML = (toc ? '<button type="button" class="chapters" aria-expanded="false">Rozdziały</button>' : "") +
-      '<button type="button" class="up" aria-label="Do góry">↑</button>';
+    fab.innerHTML = (toc ? '<button type="button" class="chapters" aria-expanded="false">' + T("Rozdziały", "Chapters") + '</button>' : "") +
+      '<button type="button" class="up" aria-label="' + T("Do góry", "Back to top") + '">↑</button>';
     document.body.appendChild(fab);
     var up = fab.querySelector(".up"), ch = fab.querySelector(".chapters");
     up.addEventListener("click", function () { scrollTo({ top: 0, behavior: "smooth" }); });
     addEventListener("scroll", function () { up.classList.toggle("show", scrollY > 700); }, { passive: true });
     if (ch) ch.addEventListener("click", function () {
       var open = html.classList.toggle("toc-open");
-      ch.textContent = open ? "Zamknij" : "Rozdziały";
+      ch.textContent = open ? T("Zamknij", "Close") : T("Rozdziały", "Chapters");
       ch.setAttribute("aria-expanded", open);
       if (open && active) active.scrollIntoView({ block: "center" });
     });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && html.classList.contains("toc-open")) ch && ch.click(); });
-    var obs = new MutationObserver(function () { if (ch && !html.classList.contains("toc-open")) { ch.textContent = "Rozdziały"; ch.setAttribute("aria-expanded", "false"); } });
+    var obs = new MutationObserver(function () { if (ch && !html.classList.contains("toc-open")) { ch.textContent = T("Rozdziały", "Chapters"); ch.setAttribute("aria-expanded", "false"); } });
     obs.observe(html, { attributes: true, attributeFilter: ["class"] });
   }
 
@@ -232,13 +234,13 @@
     var box = document.createElement("p");
     box.className = "kinstall";
     if (installEvt) {
-      box.innerHTML = '<button type="button">Zainstaluj Kompendium jako aplikację</button>';
+      box.innerHTML = '<button type="button">' + T("Zainstaluj Kompendium jako aplikację", "Install the Compendium as an app") + '</button>';
       box.querySelector("button").addEventListener("click", function () {
         installEvt.prompt();
         installEvt.userChoice.then(function () { installEvt = null; box.remove(); });
       });
     } else {
-      box.textContent = "Na iPhonie dodasz Kompendium jako aplikację: w Safari stuknij Udostępnij, potem Do ekranu początkowego.";
+      box.textContent = T("Na iPhonie dodasz Kompendium jako aplikację: w Safari stuknij Udostępnij, potem Do ekranu początkowego.", "On an iPhone you can add the Compendium as an app: in Safari tap Share, then Add to Home Screen.");
     }
     hero.appendChild(box);
   }
